@@ -1,0 +1,472 @@
+{% comment %} Thẻ style {% endcomment %}
+{% style %}
+    h1{
+        color: red
+    }
+{% endstyle %}
+{% comment %} Sử dụng biến {% endcomment %}
+ <h1>1.Sử dụng biến</h1>
+ <p>1.1 String</p>
+{%- assign my_variable = "Nguyen Minh Hieu" -%}
+<h2>Xin chào {{my_variable-}}</h2>
+<p>1.2 Number</p>
+{%  assign my_number = 1234 %}
+{% assign my_number_float = 123.21 %}
+<p>{{my_number}} and {{my_number_float}}</p>
+<p>Boolean</p>
+{%  assign my_boolean = true %}
+<p>{{my_boolean}}</p>
+<p>1.3 nil or null</p>
+{% assign my_nil = nil %}
+{{my_nil}}
+{% if my_nil == nil %}
+    <p>my nil is nil</p>
+{% endif %}
+<h1>capture</h1>
+{% capture html %}
+    <div>
+        Halo {{product.title}}
+    </div>
+{% endcapture %}
+{{html}}
+
+{% comment %} Dùng vòng lặp {% endcomment %}
+<h1>2.Sử dụng vòng lặp</h1>
+{% assign smoothie_flavors = "orange, strawberry, banana" | split: ", " %}
+<ul>
+{% for flavor in smoothie_flavors %}
+    <li>{{flavor}}</li>
+{% endfor %}
+</ul>
+<p>Tên sản phẩm với limit là 4</p>
+<ul>
+    {% for product in collection.products limit:4 -%}
+        <li style="{% if forloop.last %} color: green {%  elsif forloop.first %} color:red {% endif %}">{{forloop.index}} - {{product.title}}
+          {% if product.tags.size > 0 %}
+            <h2>Tags</h2>
+            <ul>
+                {% for tag in product.tags %}
+                <li>Product index {{forloop.parentloop.index}} - {{tag}}</li>
+                {% endfor %}
+            </ul>
+          {% endif %}
+        </li>
+    {%- endfor %}
+</ul>
+
+{% if collection.products.size == 0 %}
+    <p>This collection has no product</p>
+{% endif %}
+
+{% comment %} Sử dụng if/else cơ bản {% endcomment %}
+<h1>3.Sử dụng if/else</h1>
+{%  assign login = true %}
+{% if login %}
+    <p>User đã đăng nhập</p>
+    {% else %}
+    <p>User chưa đăng nhập</p>
+{% endif %}
+
+{% comment %} Sử dụng unless {% endcomment %}
+<h1>4.Sử dụng unless</h1>
+{% assign user_name = "hieunm" %}
+{%  unless user_name == "nmhieu" %} 
+    <p>Welcome {{user_name}}</p>
+{% endunless %}
+
+
+{% comment %} Hiện thị thuộc tính của 1 sản phẩm {% endcomment %}
+<h1>5.Hiện thị thuộc tính của product</h1>
+{% comment %} {% assign product_title = "Sản phẩm 1" %}
+{% assign product_title = 20000 %}
+{% assign product_in_stock = true %} {% endcomment %}
+<p>Tên sản phẩm: {{ product.title }}</p>
+<p>Giá tiền: {{ product.price | money }}</p> <!-- Dùng filter money nếu cần định dạng tiền tệ -->
+{% if product %}
+<p>Còn hàng</p>
+{% else %}
+<p>Hết Hàng</p>
+{% endif %}
+
+{% comment %} Case Tag {% endcomment %}
+<h1>Case Tag</h1>
+{% case product.type %}
+    {% when "snowboard" %}
+        <p>This is a snowboard</p>
+    {% when "ski max" %}
+        <p>ski max</p>
+    {% when "gift card" %}
+        <p>gift card</p>    
+    {% else %}
+        <p>1234</p>
+{% endcase %}
+
+{% comment %} 5. Tạo một liên kết động {% endcomment %}
+<h1>6. Tạo một liên kết động</h1>
+{% assign product_handle = "chi-tiet-san-pham" %}
+<a href="/products/{{ product_handle }}">Xem chi tiết sản phẩm</a>
+
+{% comment %} Thẻ form {% endcomment %}
+<h1>7. Sử dụng thẻ form</h1>
+{% form 'activate_customer_password' %}
+<div>
+    <label for="password">Password:</label>
+    <input type="password" id="password" name="password" required>
+</div>
+
+<div>
+    <label for="password_confirmation">Confirm Password:</label>
+    <input type="password" id="password_confirmation" name="password_confirmation" required>
+</div>
+
+<input type="submit" value="Activate Password">
+{% endform %}
+
+<h1>8. Sử dụng thẻ cycle</h1>
+<p>8.1 Ví dụ:</p>
+{% for i in (1..4) -%}
+{% cycle 'one', 'two', 'three' %}
+{%- endfor %}
+
+<p>8.2 thẻ cycle có cùng tham số, trong cùng một mẫu</p>
+<!-- Iteration 1 -->
+{% for i in (1..4) -%}
+{% cycle 'one', 'two', 'three' %}
+{%- endfor %}
+<br>
+<!-- Iteration 2 -->
+{% for i in (1..4) -%}
+{% cycle 'one', 'two', 'three' %}
+{%- endfor %}
+<p>8.3 chỉ định tên nhóm cho mỗi thẻ</p>
+<!-- Iteration 3 -->
+{% for i in (1..4) -%}
+{% cycle 'group_1': 'one', 'two', 'three' %}
+{%- endfor %}
+<br>
+<!-- Iteration 4 -->
+{% for i in (1..4) -%}
+{% cycle 'group_2': 'one', 'two', 'three' %}
+{%- endfor %}
+{% comment %} Table
+    Cú pháp table
+      1  {% tablerow variable in array %}
+            expression
+        {% endtablerow %}
+
+    2. Có tham số
+
+    2.1 cols : Bạn có thể xác định số cột cần có trong bảng bằng tham số
+    Cú pháp
+    {% tablerow variable in array cols: number %}
+    expression
+    {% endtablerow %}
+    ví dụ: 
+    <table>
+        {% tablerow product in collection.products cols: 2 %}
+        {{ product.title }}
+        {% endtablerow %}
+    </table>
+
+    2.2 limit :Bạn có thể giới hạn số lần lặp bằng tham số
+    Cú pháp
+    {% tablerow variable in array limit: number %}
+    expression
+    {% endtablerow %}
+    ví dụ:
+    <table>
+        {% tablerow product in collection.products limit: 2 %}
+        {{ product.title }}
+        {% endtablerow %}
+    </table>
+
+    2.3 offset : Bạn có thể chỉ định chỉ mục dựa trên 1 để bắt đầu lặp lại bằng cách sử dụng tham số
+    Cú pháp: 
+        {% tablerow variable in array offset: number %}
+            expression
+        {% endtablerow %
+    vd:
+    <table>
+        {% tablerow product in collection.products offset: 2 %}
+            {{ product.title }}
+        {% endtablerow %}
+    </table
+
+    2.4 range: Thay vì lặp lại các mục cụ thể trong một mảng, bạn có thể chỉ định một phạm vi số để lặp lại.
+    Cú pháp
+        {% tablerow variable in (number..number) %}
+            expression
+        {% endtablerow %}
+    ví dụ:
+        <table>
+            {% tablerow i in (1..3) %}
+                {{ i }}
+            {% endtablerow %}
+        </table>
+
+    
+{% endcomment %}
+<table>
+    {% tablerow i in (1..5) %}
+    {{ i }}
+    {% endtablerow %}
+</table>
+
+
+
+{% comment %} echo : Xuất ra một biểu thức.
+Sử dụng thẻ echo cũng giống như gói một biểu thức trong dấu ngoặc nhọn ({{ và }}). Tuy nhiên, không giống như kiểu xoăn
+phương thức ngoặc, bạn có thể sử dụng thẻ echo bên trong thẻ liquid
+    Cú pháp: {% liquid
+                echo expression
+            %}  
+{% endcomment %}
+<h1>Ví dụ echo</h1>
+{% echo product.title %}
+{% liquid
+echo product.price | money
+%}
+
+{% comment %} liquid tag: Cho phép bạn có một khối Liquid không có dấu phân cách trên mỗi thẻ.
+Cú pháp
+    {% liquid
+        expression
+    %}
+ {% endcomment %}
+<h1>Ví dụ liquid tag</h1>
+{% liquid
+# Show a message that's customized to the product type
+
+assign product_type = product.type | downcase
+assign message = ''
+
+case product_type
+when 'health'
+assign message = 'This is a health potion!'
+when 'love'
+assign message = 'This is a love potion!'
+else
+assign message = 'This is a potion!'
+endcase
+echo message
+%}
+
+{% comment %} Raw: Xuất bất kỳ mã Liquid nào dưới dạng văn bản thay vì hiển thị nó.
+Cú pháp: {% raw %}
+            expression
+        {% endraw %}
+{% endcomment %}
+<h1>Ví dụ raw</h1>
+{% raw %}
+{{ 2 | plus: 2 }} equals 4.
+{% endraw %}
+
+{% comment %} paginate : Phân trang
+Chia các mục của mảng trên nhiều trang.
+Vì vòng lặp for bị giới hạn ở 50 lần lặp trên mỗi trang nên bạn cần sử dụng thẻ paginate để lặp qua một mảng có hơn 50
+mục
+Cú pháp
+{% paginate array by page_size %}
+{% for item in array %}
+forloop_content
+{% endfor %}
+{% endpaginate %}
+array: mảng
+page_size - kích thước trang : Số mục mảng cần đưa vào trên mỗi trang, từ 1 đến 50.
+item : Một mục trong mảng đang được lặp.
+forloop_content Nội dung cho mỗi lần lặp vòng lặp.
+
+{% endcomment %}
+
+{% comment %} <h1>Ví dụ phân trang</h1>
+{% paginate collection.products by 5 %}
+    {% for product in collection.products -%}
+        <p>{{ product.title }}</p>
+    {%- endfor %}
+    {{ paginate | default_pagination }}
+{% endpaginate %} {% endcomment %}
+
+{% comment %} Sử dụng filter  {% endcomment %}
+<h1>II Filter Liquid #1</h1>
+<h2>1.Date : định dạng lại các giá trị ngày tháng theo cách mà bạn muốn</h2>
+<strong>Ngày hôm nay: {{ "now" | date: "%d/%m/%Y" }}</strong>
+<h2>2.Arithmetic Filters: Các Bộ Lọc Số Học Cơ Bản</h2>
+{% assign myNumber = 10 %}
+{% assign myNewNumber = myNumber |  plus: 6 %} 
+{% comment %} {% assign myNewNumber = myNumber | minus: 5 %} - {% endcomment %}
+{% comment %} {% assign myNewNumber = myNumber | times: 5 %} * {% endcomment %}
+{% comment %} {% assign myNewNumber = myNumber | divided_by: 5 %} / {% endcomment %}
+
+{{myNewNumber}}
+<h2>3.Modulo Filters: là một bộ lọc giúp bạn lấy phần dư của một phép chia.</h2> 
+{% assign moduloOfMyNumber = myNewNumber |  modulo: 2 %}
+{% if moduloOfMyNumber == 0 %}
+    <p>Even</p>
+{% else %}
+     <p>Odd</p>
+{% endif %}
+<h2>4.abs Filters : Giá trị tuyệt đối</h2>
+{% assign variable = -11 |  abs%}
+<p>{{variable}}</p>
+<h2>5.Rounding Filter: Được sử dụng để làm tròn các giá trị số đến số nguyên gần nhất hoặc đến một số thập phân nhất định</h2>
+{% assign myRoundedNumber = 10.4887 |  round: 1 %} 
+{{myRoundedNumber}}
+<h2>6.At most : sẽ chọn giá trị nhỏ hơn hoặc bằng giá trị tối đa mà bạn đã chỉ định. and 
+    at least: Đây là một bộ lọc được sử dụng để đảm bảo rằng giá trị được hiển thị không thấp hơn một giá trị quy định. Nếu giá trị
+    ban đầu lớn hơn hoặc bằng giá trị quy định, thì nó sẽ giữ nguyên giá trị ban đầu; nếu không, nó sẽ trả về giá trị quy
+    định. </h2>
+{% assign myCappedValue = 100 %}
+<p>{{myCappedValue |  at_least: 60 }}</p>
+<h2>7. String Filter: cho phép bạn thao tác và xử lý các chuỗi văn bản một cách hiệu quả. Các bộ lọc này có thể được sử dụng để biến đổi, kiểm
+tra hoặc trích xuất thông tin từ các chuỗi.</h2>
+{% assign myString = "Nguyen Minh Hieu" %}
+<p>{{myString | downcase| append: " some EXTRA text" }}</p>
+<p>{{myString | append: " some EXTRA text" | downcase}}</p>
+
+<h2>8. The Strip Filter: được sử dụng để loại bỏ khoảng trắng ở đầu và cuối của một chuỗi.</h2>
+{% assign myStringWithSpace = "   Nguyen Hieu       " %}
+<p>{{myStringWithSpace | append : "!"}}</p>
+<p>{{myStringWithSpace | strip | append : "!"}}</p>
+
+<h2>The Strip HTML Filter: sử dụng để loại bỏ tất cả các thẻ HTML khỏi chuỗi, chỉ trả về nội dung văn bản thuần túy.</h2>
+{% assign myHTMLText = "<p style='color: red;'>Halo</p>" %}
+{{ myHTMLText }}
+{{ myHTMLText | strip_html }}
+
+<h2>9. Truncate filter : được sử dụng để rút ngắn một chuỗi văn bản đến một độ dài nhất định. Nếu chuỗi vượt quá độ dài đã chỉ định, bộ lọc này
+sẽ cắt bớt nội dung và thêm một dấu hiệu (thường là “…”)</h2>
+{% assign myLongString = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas nec rutrum ipsum. Nunc efficitur" %}
+<p>{{myLongString | truncatewords: 10}}</p>
+
+<h3>The newline_to_br filter : được sử dụng để chuyển đổi các ký tự xuống dòng (newlines) trong một chuỗi thành các thẻ HTML : br </h3>
+{% assign stringMutilLine = "
+    Nguyen Minh Hieu
+    28/08/2001
+    Alo alo
+" %}
+<p>{{stringMutilLine}}</p>
+<p>{{stringMutilLine | newline_to_br}}</p>
+
+<h2>10 Replace filter: replace cho phép bạn thay thế các ký tự hoặc chuỗi con trong một chuỗi bằng một nội dung khác. and remove filter :dùng để loại bỏ một ký tự hoặc chuỗi con khỏi chuỗi</h2>
+{% assign myText = "Hello some extra text i dont like it text" %}
+<p>{{myText | replace: "text", "Hieeus"}}</p>
+<p>{{myText | remove: "text"}}</p>
+
+<h2>11. Create Array and - split filter : được sử dụng để chia một chuỗi thành một mảng dựa trên một ký tự phân tách cụ thể.</h2>
+
+{% assign myNumbers = "html|orange,css|blue,javascript|yellow"| split: ',' %}
+{% for number in myNumbers %}
+    {% assign languageName = number |  split: '|' |  first %}
+    {% assign languageColor = number |  split: '|' |  last %}
+    <p style="color: {{ languageColor }};">{{languageName}}</p>
+{% endfor %}
+
+<h1>Array Filter</h1>
+<h2>12. Map Filter: được sử dụng để lấy một thuộc tính từ mỗi đối tượng trong một mảng hoặc danh sách, trả về một mảng mới chứa chỉ các giá
+trị của thuộc tính đó</h2>
+{% assign products = collection.products %}
+{% assign productTitles = products | map: 'title' | reverse %}
+{% for title in productTitles %}
+<p>{{ title }}</p>
+{% endfor %}
+
+<h2>13. Join Filter : được sử dụng để kết hợp các phần tử trong một mảng thành một chuỗi</h2>
+<p>{{ productTitles |  join: ' | '  }}</p>
+
+{% assign b14 = "14. first: được sử dụng để lấy phần tử đầu tiên của một mảng hoặc chuỗi,
+                    last: lấy phần tử cuối cùng của một mảng hoặc chuỗi.
+                    size: được sử dụng để xác định số lượng phần tử trong một mảng hoặc độ dài của chuỗi." |  newline_to_br %}
+<h2>{{b14}}</h2>
+<p>{{productTitles | first }}</p> 
+{% comment %} {{productTitles.first}} {% endcomment %}
+<p>{{productTitles | last }}</p>
+{% comment %} {{productTitles.last}} {% endcomment %}
+<p>{{productTitles | size }}</p>
+{% comment %} {{productTitles.size}} {% endcomment %}
+
+<h2>15. sort filter: được sử dụng để sắp xếp các phần tử trong một mảng theo thứ tự tăng dần</h2>
+{% assign productSortedItem = products | sort: 'price' %}
+{% for product in productSortedItem %}
+    <p> {{product.title}} - {{product.price | money}}</p>
+{% endfor %}
+
+{% assign allPrice = products |  map: 'price' | sort %}
+
+<h2>16.sum filter : được sử dụng để tính tổng các giá trị số trong một mảng</h2>
+{% assign sumOfPrice = allPrice | sum %}
+<p>Total Price: {{sumOfPrice |  money}}</p>
+
+<h2>Where Filter: được sử dụng để lọc các phần tử trong một mảng dựa trên một thuộc tính cụ thể.</h2>
+{% assign snowboard = products | where: 'title', 'Snowboard' | first %}
+{% if snowboard %}
+<p>{{ snowboard.title }} - {{ snowboard.price | money }}</p>
+{% else %}
+<p>Không tìm thấy sản phẩm "Snowboard".</p>
+{% endif %}
+
+<h2>17. The uniq filter: được sử dụng để loại bỏ các phần tử trùng lặp trong một mảng, chỉ giữ lại các giá trị duy nhất.</h2>
+{% assign tags = "" %}
+{% for product in products %}
+    {% for tag in product.tags %}
+            {% assign tags = tags | append: tag |  append: ' ' %}
+    {% endfor %}
+{% endfor %}
+<p>{{ tags |split: " "| uniq | join: " - "}}</p>
+
+<h1>Shopify specific filter</h1>
+<h2>18. json filter: kết hợp các phần tử của một mảng thành một chuỗi, ngăn cách chúng bằng ký tự được chỉ định.</h2>
+{{ collection.products.first | json }}
+
+<h2>19. defualt filter: cho phép bạn cung cấp một giá trị thay thế nếu biến là nil hoặc là một chuỗi rỗng.</h2>
+<p>{{ collection.description | default: "This is a default description" }}</p>
+
+<h2>20. highlight filter: được sử dụng để làm nổi bật một phần cụ thể của chuỗi, thường là khi bạn muốn làm nổi bật các từ khóa trong nội dung</h2>
+<style>
+    .highlight{
+        color: red;
+        background: yellow;
+    }
+</style>
+<p>{{ 'This is some text with more text' |  highlight: 'text' }}</p>
+
+<h2>21. date filter: được sử dụng để định dạng ngày tháng, giúp bạn hiển thị ngày theo cách mong muốn trong cửa hàng Shopify. </h2>
+{% comment %} YYYY-mm-dd {% endcomment %}
+<p>Copyright {{ 'now' |date: '%Y-%m-%d'}}</p>
+
+<h2>22. color filter: có thể được dùng trong một số trường hợp để tô màu cho văn bản, nền và các yếu tố khác trong giao diện người dùng. 
+    Tuy nhiên, nó không phải là một bộ lọc mặc định trong Liquid như các bộ lọc khác, bởi vậy có thể không được hỗ trợ rõ ràng trong mọi ngữ cảnh.</h2>
+<style>
+    .swatch{
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        border: 1px solid black;
+        display: block !important;
+    }
+</style>
+{% assign backgroundColor = '#ffffff' %}
+<p>22.1 color_darken, color_lighten</p>
+<div class="swatch" style="background: {{ backgroundColor | color_darken: 50}};">
+</div>
+<p>22.2: color_mix</p>
+{% assign color1 = '#ff0000' %}
+{% assign color2 = '#0000ff' %}
+<div class="swatch" style="background: {{ color1 | color_mix: color2, 50 }};"></div>
+
+<h1>Image Filter</h1>
+<p>iamge_url: Bộ lọc này được sử dụng để lấy URL của hình ảnh với các kích thước cụ thể.</p>
+<p>image_tag: Bộ lọc này tạo ra thẻ img hoàn chỉnh với thuộc tính src, alt và kích thước</p>
+<p>img_url : Bạn có thể chỉ định một số tùy chọn để điều chỉnh cách mà hình ảnh được hiển thị.</p>
+<ul>
+    <li>small</li>
+    <li>medium</li>
+    <li>large</li>
+    <li>2048x2048</li>
+    <li>(hoặc bất kỳ kích thước tùy chỉnh nào, ví dụ: 400x400)</li>
+</ul>
+<p>placeholder_svg: Dùng để hiển thị hình ảnh thay thế SVG trong trường hợp hình ảnh gốc không tồn tại.</p>
+
+{% comment %} Consolog {% endcomment %}
+ <script>
+    console.log({{ collection.products.first | json}});
+ </script>

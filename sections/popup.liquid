@@ -1,0 +1,85 @@
+<script src="{{'popup.js' |  asset_url}}" defer="defer"></script>
+{{ 'component-popup.css' | asset_url | stylesheet_tag }}
+
+<style>
+  .popup__content__title {
+    color: {{ section.settings.color_setting_title }};
+  }
+  .popup__content__subtit {
+    color: {{ section.settings.color_setting_subtext }};
+  }
+</style>
+
+<div id="overlay">
+  <div class="popup" id="popup">
+    {% if section.settings.image_with_text_image %}
+      <img
+        class="popup__image"
+        src="{{ section.settings.image_with_text_image | image_url: width: 500 }}"
+        width="500"
+        height="700"
+        alt="img_popup" />
+    {% else %}
+      <img
+        class="popup__image"
+        src="//via.placeholder.com/500x700"
+        width="500"
+        height="700"
+        alt="img_popup" />
+
+    {% endif %}
+    <div class="popup__content">
+      <h1 class="popup__content__title">
+        {{ section.settings.title }}
+      </h1>
+      <p class="popup__content__subtit">
+        {{ section.settings.subtext }}
+      </p>
+      <input id="input_email" class="popup__content__input" />
+      <span class="err-message" id="err-message"></span>
+      <button id="submit" class="popup__content__submit">Submit</button>
+      <p class="popup__content__nothanks" id="no-thanks">No thanks</p>
+    </div>
+  </div>
+</div>
+{% schema %}
+  {
+    "name": "Popup Section",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "image_with_text_image",
+        "label": "Image",
+        "info": "500px x 700px recommended"
+      },
+      {
+        "type": "text",
+        "label": "title",
+        "id": "title"
+      },
+      {
+        "type": "color",
+        "id": "color_setting_title",
+        "label": "Color Setting Title",
+        "default": "#000000"
+      },
+      {
+        "type": "text",
+        "id": "subtext",
+        "label": "subtext",
+      }, 
+      {
+        "type": "color",
+        "id": "color_setting_subtext",
+        "label": "Color Setting subtext",
+        "default": "#000000"
+      }
+      
+    ],
+    "presets": [
+      {
+        "name": "Popup"
+      }
+    ]
+  }
+{% endschema %}

@@ -1,0 +1,76 @@
+<style>
+  all-products .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--item-per-row), 1fr);
+    gap: 16px;
+  }
+</style>
+
+{% assign remainingProducts = '' %}
+{% for product in collections.all.products offset: section.settings.products_per_row %}
+  {% assign remainingProducts = remainingProducts | append: product.handle %}
+  {% unless forloop.last %}
+    {% assign remainingProducts = remainingProducts | append: "," %}
+  {% endunless %}
+
+{% endfor %}
+
+<div class="page-width">
+  <all-products data-remaining-products={{ remainingProducts }} data-products-pre-row="{{ section.settings.products_per_row }}">
+    <div class="grid" style="--item-per-row: {{ section.settings.products_per_row }}">
+      {% for product in collections.all.products limit: section.settings.products_per_row %}
+        {%- render 'card-product'
+          , card_product: product -%}
+      {% endfor %}
+    </div>
+    <button class="button">Load More</button>
+  </all-products>
+{% comment %} <p>{{ section.settings.products_per_row }}</p> {% endcomment %}
+</div>
+
+<script>
+    class AllProducts extends HTMLElement {
+        index = 0;
+        constructor(){
+            super();
+           this.loadMoreButton = this.querySelector("button");
+           this.productsPreRow = this.dataset.productsPreRow;
+           this.remainingProducts = this.dataset.remainingProducts.split(",");
+           this.grid = this.querySelector(".grid")
+            this.loadMoreButton.addEventListener("click", this.loadMoreProducts.bind(this))           
+        }
+       async loadMoreProducts () {
+        const productsToLoad = this.remainingProducts.slice(this.index, this.index + this.productsPreRow);
+        const products = await Promise.all(
+            productsToLoad.map(async productHandle => {
+                const response = await fetch(`/products/${productHandle}?sections=card-product`)
+                const data = await response.json();
+                return data['card-product']
+            })
+        )
+        products.forEach(product => {
+            this.grid.innerHTML += product;
+        })
+        this.index += this.productsPreRow
+       }
+    }
+    customElements.define("all-products", AllProducts)
+</script>
+
+{% schema %}
+  {
+    "name": "All Product Section",
+    "settings": [
+      {
+        "type": "number",
+        "id": "products_per_row",
+        "label": "Product Per Row"
+      }
+    ],
+    "presets": [
+      {
+        "name": "All Product Section"
+      }
+    ]
+  }
+{% endschema %}

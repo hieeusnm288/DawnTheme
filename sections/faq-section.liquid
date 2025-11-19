@@ -1,0 +1,114 @@
+{% comment %} 
+                                          Các phần hỗ trợ thẻ schema  Liquid. Thẻ này cho phép bạn xác định các thuộc tính khác nhau của một phần, chẳng hạn
+                                          như tên phần, bất kỳ khối phần nào và cài đặt để cho phép các tùy chọn tùy chỉnh trình chỉnh sửa chủ đề.
+                                          
+                                          Thẻ schema  trong Liquid được sử dụng để định nghĩa cấu trúc dữ liệu cho các khối tùy chỉnh (custom blocks) trong
+                                          Shopify. Nó cho phép bạn không chỉ xác định các trường mà người dùng có thể chỉnh sửa trong một block, mà còn cung cấp
+                                          thông tin về các thuộc tính và kiểu dữ liệu của những trường đó.
+                                          
+                                          Công dụng cụ thể của schema
+                                          Định nghĩa Trường Dữ Liệu: Bạn có thể xác định các trường (fields) mà người dùng có thể thao tác, như văn bản, hình ảnh,
+                                          hoặc danh sách chọn kiểu.
+                                          
+                                          Thiết lập Thuộc Tính: Cung cấp thông tin về cách mà các trường đó sẽ hiển thị trong giao diện người dùng, ví dụ như tiêu
+                                          đề trường, loại, và các giá trị mặc định.
+                                          
+                                          Tương thích với Giao Diện Người Dùng: Khi sử dụng thẻ schema, nó có thể tạo ra giao diện người dùng cho các block
+                                          trong Shopify, giúp người dùng dễ dàng tùy chỉnh nội dung mà không cần phải chỉnh sửa mã trực tiếp.
+                                          
+{% endcomment %}
+
+<script src="{{'faqs.js' |  asset_url}}" defer="defer"></script>
+{{ 'componet-faqs.css' | asset_url | stylesheet_tag }}
+
+<section class="container faq">
+  <div class="faq__title">{{ section.settings.headline }}</div>
+  <div class="faq__list">
+    {% for block in section.blocks %}
+      <div class="faq__content">
+        <div class="faq__content__question">
+          <p>{{ block.settings.question }}</p>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="21"
+            viewBox="0 0 20 21"
+            fill="none"
+            class="open_ques">
+            <path
+              d="M3.125 10.7598H16.875"
+              stroke="black"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path
+              d="M10 3.88477V17.6348"
+              stroke="black"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="21"
+            viewBox="0 0 20 21"
+            fill="none"
+            class="close_ques d-none">
+            <path
+              d="M3.125 10.7598H16.875"
+              stroke="black"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path
+              d="M3.125 10.7598H16.875"
+              stroke="black"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="faq__content__answer">
+          {{ block.settings.answer | newline_to_br }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+
+{% schema %}
+  {
+    "name": "FAQs Section",
+    "settings": [
+      {
+        "type": "text",
+        "label": "Headline",
+        "id": "headline"
+      }
+    ],
+    "blocks": [
+      {
+        "name": "question",
+        "type": "question",
+        "settings": [
+          {
+            "type": "text",
+            "label": "question",
+            "id": "question"
+          }, {
+            "type": "textarea",
+            "label": "answer",
+            "id": "answer"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "FAQ"
+      }
+    ]
+  }
+{% endschema %}

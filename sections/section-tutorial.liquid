@@ -1,0 +1,514 @@
+{% comment %}
+   schema  và  endschema : Đây là cú pháp để bắt đầu và kết thúc một khối định nghĩa schema trong Liquid. Tất cả
+  các thiết lập và thuộc tính của đoạn mã sẽ nằm trong phạm vi này.
+
+  "name": "Tutorial Section": Đây là tên của section (phần) mà bạn đang định nghĩa. Tên này sẽ hiển thị trong giao diện
+  quản trị, giúp người dùng nhận diện dễ hơn.
+
+  "tag": "section": Thẻ HTML được sử dụng để tạo phần này. Ở đây, thẻ được chỉ định là section, ý nghĩa là đây là một phần
+  riêng biệt trong trang.
+
+  "class": "section-tutorial": Đây là lớp CSS. Bạn có thể sử dụng lớp này để áp dụng các kiểu dáng đặc biệt cho phần này
+  trong CSS, giúp tạo phong cách riêng cho section.
+
+  "limit": 2: Giới hạn số lượng khối hoặc phần tử mà người dùng có thể thêm vào trong section này. Ở đây, giá trị là 2,
+  nghĩa là người dùng chỉ có thể thêm tối đa 2 khối thông tin trong phần này.
+
+  "settings": []: Đây là một mảng dành cho các cài đặt tùy chỉnh mà bạn có thể muốn thêm sau này. Trong trường hợp này,
+  mảng rỗng nghĩa là không có cài đặt tùy chỉnh nào được định nghĩa cho phần này.
+
+  "blocks": []: Tương tự như phần settings, đây là một mảng dành cho các khối nhỏ hơn bên trong section. Mảng rỗng có
+  nghĩa là không có khối nào được định nghĩa ở đây.
+
+  "presets": []: Đây là nơi bạn định nghĩa các preset (cài đặt sẵn) cho section, cho phép người dùng dễ dàng lựa chọn cấu
+  hình mặc định cho phần này.
+{% endcomment %}
+{% comment %}
+  <p>{{ section.index }}</p>
+  <p>{{ section.id }}</p>
+{% endcomment %}
+
+{{'section-tutorial.css' | asset_url | stylesheet_tag}}
+
+{% if request.design_mode %}
+    <p>This is from Theme Editor</p>
+{% endif %}
+
+<p>Tutorial Section</p>
+<h2 class="text-color" style="--primary-color: {{section.settings.color_setting}}">Text Setting</h2>
+<p>{{ section.settings.text_setting }}</p>
+<h2>Text Area Setting</h2>
+<p>{{ section.settings.textarea_setting | newline_to_br }}</p>
+<h3>Rich Text Setting</h3>
+<div>{{ section.settings.richtext_setting }}</div>
+<h3>Inline Rich Text Setting</h3>
+<div>{{ section.settings.inline_richtext_setting }}</div>
+<h3>Number Setting</h3>
+<div>{{ section.settings.number_setting }}</div>
+<h3>Range Setting</h3>
+<div>{{ section.settings.range_setting }}</div>
+<h3>Select Setting</h3>
+<div>{{ section.settings.select_setting }}</div>
+<h3>CheckBox Setting</h3>
+{% if section.settings.checkbox_setting == true %}
+  <p>Check box is true</p>
+{% else %}
+  <p>CheckBox is false</p>
+{% endif %}
+<h3>Radio Setting</h3>
+<div>{{ section.settings.radio_setting }}</div>
+<h3>Color Setting</h3>
+<div style="color: {{section.settings.color_setting}};">Color</div>
+<div style="background: {{section.settings.colorBackground_setting}};">
+  <h3>Color Background Setting</h3>
+  <p>{{ section.settings.colorBackground_setting }}</p>
+</div>
+<h3>Image Picker</h3>
+{% if section.settings.image_picker_setting %}
+  {{ section.settings.image_picker_setting | image_url: width: 400 | image_tag }}
+{% endif %}
+<div>
+  <h3>Video Setting</h3>
+  {{
+    section.settings.video_setting
+    | video_tag: controls: true, style: 'height: 500px; width: 800px', image_size: '500x'
+  }}
+</div>
+<div>
+  <h3>Video URL</h3>
+  <iframe
+    width="1410"
+    height="600"
+    src="https://www.youtube.com/embed/{{section.settings.video_url_setting.id}}"
+    title="Video Play"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen
+  >
+  </iframe>
+</div>
+<h2>URL Setting</h2>
+<a href="{{section.settings.url_setting}}">URL Setting Here</a>
+<h2>HTML Setting</h2>
+<div>
+  {{ section.settings.html_setting }}
+</div>
+<h2>Liquid Setting</h2>
+<div>
+  {{ section.settings.liquid_setting }}
+</div>
+<h2>Product Setting</h2>
+<div>
+  {{ section.settings.product_setting }} | {{ section.settings.product_setting.title }} -
+  {{ section.settings.product_setting.price | money }}
+</div>
+<h2>Product List Setting</h2>
+{% for product in section.settings.product_list_setting %}
+  <p>{{ product }} | {{ product.title }} - {{ product.price | money }}</p>
+{% endfor %}
+
+<h2>Collection Setting</h2>
+<div>
+  {{ section.settings.collection_setting }} | {{ section.settings.collection_setting.title }} -
+  {{ section.settings.collection_setting.products.size }}
+</div>
+<h2>Collection List Setting</h2>
+{% for collection in section.settings.collection_list_setting %}
+  <p>{{ collection.handle }} | {{ collection.title }} - {{ collection.products.size }}</p>
+{% endfor %}
+
+<h2>Page Setting</h2>
+<p>{{ section.settings.page_setting.title }}</p>
+
+<h2>Article Setting</h2>
+<p>{{ section.settings.article_setting.title }}</p>
+
+<h2>Blog Setting</h2>
+<p>{{ section.settings.blog_setting.title }}</p>
+
+<h2>Link list Setting</h2>
+<p>{{ section.settings.link_list_setting.title }}</p>
+
+<h2 style="text-align: {{section.settings.text_alignment_setting}};">Text Alignemnt Setting</h2>
+<p style="text-align: {{section.settings.text_alignment_setting}};">{{ section.settings.text_alignment_setting }}</p>
+
+<h2>Font Setting</h2>
+<p>{{ section.settings.font_setting.family }}</p>
+<style>
+  {{section.settings.font_setting | font_face: font_display: 'swap' }}.section-tutorial * {
+      font-family: {{section.settings.font_setting.family}};
+  }
+</style>
+
+<h1>Block</h1>
+
+{% assign products = section.blocks | where: 'type', 'section_product' %}
+{% assign collections = section.blocks | where: 'type', 'section_collection' %}
+
+<h2>Products</h2>
+{% for product in products %}
+  {% assign title = product.settings.title | default: product.settings.product.title %}
+  {% assign image = product.settings.image | default: product.settings.product.featured_image %}
+  <div {{ block.shopify_attributes }}>
+    {% if image %}
+      <div>
+        {{ image | image_url: width: 300 | image_tag }}
+      </div>
+    {% endif %}
+    <p>{{ title }}</p>
+  </div>
+{% endfor %}
+<div>Some orther content</div>
+<h2>Collection</h2>
+{% for collection in collections %}
+  {% assign title = collection.settings.title | default: collection.settings.collection.title %}
+  {% assign image = collection.settings.image | default: collection.settings.collection.featured_image %}
+  <div {{ block.shopify_attributes }}>
+    {% if image %}
+      <div>
+        {{ image | image_url: width: 300 | image_tag }}
+      </div>
+    {% endif %}
+    <p>{{ title }}</p>
+  </div>
+{% endfor %}
+
+{% comment %}
+  {% for block in section.blocks %}
+      {% if block.type == "section_collection" %}
+          {% assign title = block.settings.title | default : block.settings.collection.title %}
+          {% assign image = block.settings.image | default : block.settings.collection.featured_image %}
+         {% elsif block.type == "section_product" %}
+          {% assign title = block.settings.title | default : block.settings.product.title %}
+          {% assign image = block.settings.image | default : block.settings.product.featured_image %}
+      {% endif %}
+      <div {{block.shopify_attributes}}>
+          {% if image %}
+          <div>
+              {{ image | image_url: width: 300 | image_tag }}
+          </div>
+          {% endif %}
+              <p>{{ title }}</p>
+      </div>
+  {% endfor %}
+{% endcomment %}
+
+{% schema %}
+{
+  "name": "Tutorial Section",
+  "tag": "section",
+  "class": "section-tutorial container",
+  "limit": 2,
+  "disabled_on": {
+    "groups": ["header", "footer"],
+    "templates": ["collection"]
+  },
+  // "enabled_on": {
+  //     "templates": ["page"]
+  // },
+  "settings": [
+    {
+      "type": "text",
+      "id": "text_setting",
+      "label": "Text Setting",
+      "default": "This is my frist setting",
+      "info": "This is some helper text"
+    },
+    {
+      "type": "textarea",
+      "id": "textarea_setting",
+      "label": "Text Area Setting"
+    },
+    {
+      "type": "richtext",
+      "id": "richtext_setting",
+      "label": "Rich Text Setting"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "inline_richtext_setting",
+      "label": "Inline Rich Text Setting"
+    },
+    {
+      "type": "number",
+      "id": "number_setting",
+      "label": "Number Setting"
+    },
+    {
+      "type": "range",
+      "id": "range_setting",
+      "label": "Range Setting",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "select",
+      "id": "select_setting",
+      "label": "Select Setting",
+      "options": [
+        {
+          "value": "value_1",
+          "label": "Value 1"
+          // "group": "group-1"
+        },
+        {
+          "value": "value_2",
+          "label": "Value 2"
+          // "group": "group-1"
+        },
+        {
+          "value": "value_3",
+          "label": "Value 3"
+          // "group": "group-2"
+        },
+        {
+          "value": "value_4",
+          "label": "Value 4"
+          // "group": "group-2"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "label": "Check Box Setting",
+      "id": "checkbox_setting",
+      "default": true
+    },
+    {
+      "type": "radio",
+      "id": "radio_setting",
+      "label": "Radio Setting",
+      "options": [
+        {
+          "value": "value-1",
+          "label": "Value 1"
+        },
+        {
+          "value": "value-2",
+          "label": "Value 2"
+        },
+        {
+          "value": "value-3",
+          "label": "Value 3"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "color_setting",
+      "label": "Color Setting",
+      "default": "#000000"
+    },
+    {
+      "type": "color_background",
+      "id": "colorBackground_setting",
+      "label": "Color Background Setting"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_picker_setting",
+      "label": "Image Picker Setting"
+    },
+    {
+      "type": "video",
+      "label": "Video Setting",
+      "id": "video_setting"
+    },
+    {
+      "type": "video_url",
+      "label": "Video Url Setting",
+      "id": "video_url_setting",
+      "accept": ["youtube"],
+      "placeholder": "Youtube or Vimeo Url"
+    },
+    {
+      "type": "url",
+      "label": "URL Setting",
+      "id": "url_setting"
+    },
+    {
+      "type": "html",
+      "label": "HTML Setting",
+      "id": "html_setting"
+    },
+    {
+      "type": "liquid",
+      "label": "Liquid Setting",
+      "id": "liquid_setting"
+    },
+    {
+      "type": "header",
+      "content": "Site Resources Setting",
+      "info": "Settings related to Shopify Resources [Learn More](https://shopify.com)"
+    },
+    {
+      "type": "product",
+      "label": "Product Setting",
+      "id": "product_setting"
+    },
+    {
+      "type": "product_list",
+      "label": "Product List Setting",
+      "id": "product_list_setting"
+    },
+    {
+      "type": "collection",
+      "id": "collection_setting",
+      "label": "Collection Setting"
+    },
+    {
+      "type": "collection_list",
+      "label": "Collection List Setting",
+      "id": "collection_list_setting"
+    },
+    {
+      "type": "page",
+      "label": "Page Setting",
+      "id": "page_setting"
+    },
+    {
+      "type": "article",
+      "label": "Article Settting",
+      "id": "article_setting"
+    },
+    {
+      "type": "blog",
+      "label": "Blog Setting",
+      "id": "blog_setting"
+    },
+    {
+      "type": "link_list",
+      "label": "Link List Setting",
+      "id": "link_list_setting"
+    },
+    {
+      "type": "text_alignment",
+      "label": "Text Alignemnt Setting",
+      "id": "text_alignment_setting",
+      "default": "center"
+    },
+    {
+      "type": "font_picker",
+      "label": "Font Setting",
+      "id": "font_setting",
+      "default": "mono"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "section_product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "label": "Product",
+          "id": "product"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "Optional. Will overrite the Product's Title"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Optional. Will overrite the Product's Image"
+        }
+      ],
+      "limit": 4
+    },
+    {
+      "type": "section_collection",
+      "name": "collection",
+      "settings": [
+        {
+          "type": "collection",
+          "label": "Product",
+          "id": "collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "info": "Optional. Will overrite the collection's Title"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Optional. Will overrite the collection's Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Section Tutorial with Products",
+      "settings": {
+        "text_setting": "Section Tutorial with Products"
+      },
+      "blocks": [
+        {
+          "type": "section_product",
+          "settings": {
+            "product": "the-3p-fulfilled-snowboard"
+          }
+        },
+        {
+          "type": "section_product",
+          "settings": {
+            "product": "the-3p-fulfilled-snowboard",
+            "title": "Another Product"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Section Tutorial with Collections",
+      "settings": {
+        "text_setting": "Section Tutorial with Collections"
+      },
+      "blocks": [
+        {
+          "type": "section_collection",
+          "settings": {
+            "collection": "frontpage"
+          }
+        },
+        {
+          "type": "section_collection",
+          "settings": {
+            "collection": "frontpage",
+            "title": "Another Collection"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Section Tutorial with Mixed",
+      "settings": {
+        "text_setting": "Section Tutorial with Products and Collections"
+      },
+      "blocks": [
+        {
+          "type": "section_collection",
+          "settings": {
+            "collection": "frontpage"
+          }
+        },
+        {
+          "type": "section_product",
+          "settings": {
+            "product": "the-3p-fulfilled-snowboard"
+          }
+        },
+      ]
+    }
+  ]
+}
+{% endschema %}

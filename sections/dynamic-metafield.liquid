@@ -1,0 +1,25 @@
+<h2>Dynamic Metafield</h2>
+
+{% if product.metafields.custom[section.settings.metafield_key].type == "rich_text_field" %}
+  <p>{{ product.metafields.custom[section.settings.metafield_key] | metafield_tag }}</p>
+{% else %}
+  <p>{{ product.metafields.custom[section.settings.metafield_key] }}</p>
+{% endif %}
+
+{% schema %}
+  {
+    "name": "Dynamic Metafield",
+    "settings": [
+      {
+        "id": "metafield_key",
+        "type": "text",
+        "label": "Metafield key"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Dynamic Metafield"
+      }
+    ]
+  }
+{% endschema %}

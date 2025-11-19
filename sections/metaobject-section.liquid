@@ -1,0 +1,48 @@
+<style>
+  .display {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  a {
+    color: black;
+    text-decoration: none;
+  }
+</style>
+
+<h1>{{ metaobject.name }}</h1>
+{{ metaobject.image | image_url: width: 300 | image_tag }}
+<h2>Bio</h2>
+<div>
+  {{ metaobject.bio | metafield_tag }}
+</div>
+<p>{{ section.settings.section_message }}</p>
+
+<h2>Product by this person</h2>
+<div class="display">
+  {% for product in collections.all.products %}
+    {% if product.metafields.custom.craftsperson.value.system.handle == metaobject.system.handle %}
+      <a href="{{ product.url }}">
+        {{ product.featured_image | image_url: width: 300 | image_tag }}
+        <p>{{ product.title }}</p>
+      </a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% schema %}
+  {
+    "name": "Meta Object Section",
+    "settings": [
+      {
+        "type": "text",
+        "label": "Section Message",
+        "id": "section_message"
+      }
+    ],
+    "presets": [
+      {
+        "name": "MetaObject Section"
+      }
+    ]
+  }
+{% endschema %}

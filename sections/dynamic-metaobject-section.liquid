@@ -1,0 +1,29 @@
+<h2>Dymanic MetaObject</h2>
+{% if shop.metaobjects.craftsperson[section.settings.metaobject_id].name %}
+  <p>
+    {{ shop.metaobjects.craftsperson[section.settings.metaobject_id].name }}
+  </p>
+  <div>
+    {{ shop.metaobjects.craftsperson[section.settings.metaobject_id].bio | metafield_tag }}
+  </div>
+{% endif %}
+
+{% schema %}
+  {
+    "name": "Dynamic Metaobject",
+    "class": "page-width",
+    "settings": [
+      {
+        "type": "text",
+        "label": "Metaobject Handle",
+        "id": "metaobject_id"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Dynamic MetaObject"
+      }
+    ]
+
+  }
+{% endschema %}

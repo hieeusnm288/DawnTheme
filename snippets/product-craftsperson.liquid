@@ -1,0 +1,23 @@
+{% comment %} 
+
+Render the craftsperson secction
+
+Accepts
+-product : {Object} the product object with the craftsperson metafield
+
+Usage
+    {%  render 'product-craftsperson', {product: product} %}
+
+{% endcomment %}
+
+{% if product.metafields.custom.craftsperson.value.name %}
+    <div class="page-with">
+    <h2>Mett the craftsperson: {{ product.metafields.custom.craftsperson.value.name }}</h2>
+    {{ product.metafields.custom.craftsperson.value.image |  image_url: width: 200 | image_tag }}
+    <div>
+        {{ product.metafields.custom.craftsperson.value.bio | metafield_tag }}
+    </div>
+    <a href="{{product.metafields.custom.craftsperson.value.system.url}}">Visit craftsperson's page </a>
+</div>
+{% endif %}
+
